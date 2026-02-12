@@ -38,7 +38,7 @@
       --card2: rgba(255,255,255,.08);
 
       --text: rgba(255,255,255,.92);
-      --muted: rgba(255,255,255,.62);
+      --muted: rgba(255,255,255,.70);
       --border: rgba(255,255,255,.14);
 
       --accent: #7dd3fc;
@@ -53,7 +53,7 @@
       --safeLeft: env(safe-area-inset-left);
       --safeRight: env(safe-area-inset-right);
 
-      --arabicSize: 22px;
+      --arabicSize: 24px;
       --bodySize: 14px;
     }
 
@@ -148,7 +148,13 @@
     .pill button{
       all:unset;
       cursor:pointer;
-      padding: 0 2px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: var(--text);
       font-weight:600;
       font-size:12px;
@@ -157,9 +163,15 @@
     .pill .mini{
       all:unset;
       cursor:pointer;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: var(--muted);
       font-size:12px;
-      padding: 0 2px;
     }
 
     .searchbar{
@@ -178,6 +190,9 @@
       background: rgba(255,255,255,.75);
     }
 
+    .searchbar{
+      position: relative;
+    }
     .searchbar input{
       width:100%;
       border:none;
@@ -187,6 +202,15 @@
       font-size: 14px;
     }
     .searchbar input::placeholder{ color: var(--muted); }
+    #clearSearch{
+      all:unset;
+      cursor:pointer;
+      font-size: 18px;
+      color: var(--muted);
+      padding: 4px 8px;
+      display: none;
+    }
+    #clearSearch.visible{ display: inline-block; }
 
     .chiprow{
       display:flex;
@@ -198,11 +222,14 @@
       border:1px solid var(--border);
       background: rgba(255,255,255,.04);
       border-radius: 999px;
-      padding: 8px 10px;
+      padding: 12px 14px;
+      min-height: 40px;
       font-size:12px;
       color: var(--muted);
       cursor:pointer;
       user-select:none;
+      display: inline-flex;
+      align-items: center;
       transition: transform .08s ease, background .18s ease, border-color .18s ease;
     }
     [data-theme="light"] .chip{
@@ -427,6 +454,11 @@
     }
     .dockBtn:hover{ background: rgba(255,255,255,.07); }
     .dockBtn:active{ transform: scale(.98); }
+    .dockBtn.active{
+      background: var(--accent);
+      color: #0b1220;
+      font-weight: 600;
+    }
 
     .hint{
       margin-top: 12px;
@@ -490,6 +522,7 @@
         <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" opacity=".8" stroke-linecap="round"/>
       </svg>
       <input id="q" type="search" placeholder="Search: tawaf, zamzam, labbayk, fire, mercy…" autocomplete="off" aria-label="Search du'as" />
+      <button id="clearSearch" aria-label="Clear search">×</button>
     </div>
 
     <div class="chiprow" id="chips"></div>
@@ -935,7 +968,16 @@
     }
 
     // Search
-    qEl.addEventListener("input", ()=> render());
+    const clearBtn = el("clearSearch");
+    qEl.addEventListener("input", ()=> {
+      clearBtn.classList.toggle("visible", qEl.value.length > 0);
+      render();
+    });
+    clearBtn.addEventListener("click", ()=>{
+      qEl.value = "";
+      clearBtn.classList.remove("visible");
+      render();
+    });
 
     // Theme toggle
     el("themeToggle").addEventListener("click", ()=>{
@@ -980,22 +1022,36 @@
     });
 
     // View mode
+    function updateDockActive() {
+      el("showFavs").classList.toggle("active", viewMode === "favs");
+      el("showAll").classList.toggle("active", viewMode === "all");
+    }
+
     el("showFavs").addEventListener("click", ()=>{
       viewMode = "favs";
       localStorage.setItem(STORAGE.view, viewMode);
       toast("Showing favourites");
+      updateDockActive();
       render();
     });
     el("showAll").addEventListener("click", ()=>{
       viewMode = "all";
       localStorage.setItem(STORAGE.view, viewMode);
       toast("Showing all");
+      updateDockActive();
       render();
     });
+
+    // Hide iOS install tip when already installed as PWA
+    if (window.navigator.standalone === true) {
+      const tip = document.querySelector('.hint');
+      if (tip) tip.style.display = 'none';
+    }
 
     // Init
     renderChips();
     render();
+    updateDockActive();
 
     // Service worker (offline cache)
     if ("serviceWorker" in navigator) {
