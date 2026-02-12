@@ -1,4 +1,4 @@
-const CACHE = "umrah-duas-v2";
+const CACHE = "umrah-duas-v3"; // ← INCREMENT ON EVERY DEPLOY WITH CONTENT CHANGES
 const ASSETS = [
   "./",
   "./index.html",
