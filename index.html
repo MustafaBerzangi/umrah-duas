@@ -444,6 +444,17 @@
       color: var(--muted);
     }
 
+    .section-heading{
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 24px 0 8px 4px;
+      margin: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
     @media (min-width: 860px){
       .list{ grid-template-columns: 1fr 1fr; }
     }
@@ -478,7 +489,7 @@
         <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2" opacity=".8"/>
         <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" opacity=".8" stroke-linecap="round"/>
       </svg>
-      <input id="q" type="search" placeholder="Search: tawaf, zamzam, labbayk, fire, mercy…" autocomplete="off" />
+      <input id="q" type="search" placeholder="Search: tawaf, zamzam, labbayk, fire, mercy…" autocomplete="off" aria-label="Search du'as" />
     </div>
 
     <div class="chiprow" id="chips"></div>
@@ -846,7 +857,15 @@
         return;
       }
 
+      let lastSection = "";
       items.forEach(d=>{
+        if (d.section !== lastSection) {
+          const heading = document.createElement("h2");
+          heading.className = "section-heading";
+          heading.textContent = d.section;
+          listEl.appendChild(heading);
+          lastSection = d.section;
+        }
         const card = document.createElement("div");
         card.className = "card";
 
@@ -859,10 +878,10 @@
               <h3 class="title">${escapeHtml(d.title)}</h3>
             </div>
             <div class="actions">
-              <div class="iconBtn" data-action="copy" title="Copy Arabic + Transliteration + Meaning">
+              <div class="iconBtn" data-action="copy" title="Copy Arabic + Transliteration + Meaning" role="button" aria-label="Copy du'a text">
                 ${copyIcon()}
               </div>
-              <div class="iconBtn" data-action="fav" title="Favourite">
+              <div class="iconBtn" data-action="fav" title="Favourite" role="button" aria-label="${isFav ? 'Remove from favourites' : 'Add to favourites'}">
                 ${heartIcon(isFav)}
               </div>
             </div>
@@ -870,7 +889,7 @@
 
           <div class="content">
             <div class="label">Arabic</div>
-            <p class="arabic">${formatArabic(d.arabic)}</p>
+            <p class="arabic" lang="ar" dir="rtl">${formatArabic(d.arabic)}</p>
 
             <div class="label">Transliteration</div>
             <p class="text">${escapeHtml(d.translit || "—")}</p>
