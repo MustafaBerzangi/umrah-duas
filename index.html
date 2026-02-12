@@ -771,26 +771,62 @@
       view: "umrah_duas_view" // all | favs
     };
 
+    function safeGetStorage(key, fallback = null) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? JSON.parse(val) : fallback;
+      } catch (e) {
+        console.warn('localStorage read failed for', key, e);
+        return fallback;
+      }
+    }
+
+    function safeGetStorageRaw(key, fallback = null) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        console.warn('localStorage read failed for', key, e);
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn('localStorage write failed for', key, e);
+      }
+    }
+
+    function safeSetStorageRaw(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        console.warn('localStorage write failed for', key, e);
+      }
+    }
+
     const el = (id)=>document.getElementById(id);
     const listEl = el("list");
     const chipsEl = el("chips");
     const toastEl = el("toast");
     const qEl = el("q");
 
-    let favs = new Set(JSON.parse(localStorage.getItem(STORAGE.favs) || "[]"));
+    let favs = new Set(safeGetStorage(STORAGE.favs, []));
     let activeSection = "All";
-    let viewMode = localStorage.getItem(STORAGE.view) || "all";
+    let viewMode = safeGetStorageRaw(STORAGE.view, "all");
 
     // Theme
     const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
-    const savedTheme = localStorage.getItem(STORAGE.theme);
+    const savedTheme = safeGetStorageRaw(STORAGE.theme, null);
     const theme = savedTheme || (prefersLight ? "light" : "dark");
     document.documentElement.dataset.theme = theme;
     el("themeToggle").textContent = theme === "light" ? "Light" : "Dark";
 
     // Font sizes
-    const savedArabic = Number(localStorage.getItem(STORAGE.arabicSize));
-    const savedBody = Number(localStorage.getItem(STORAGE.bodySize));
+    const savedArabic = Number(safeGetStorageRaw(STORAGE.arabicSize, 0));
+    const savedBody = Number(safeGetStorageRaw(STORAGE.bodySize, 0));
     if (savedArabic) document.documentElement.style.setProperty("--arabicSize", savedArabic + "px");
     if (savedBody) document.documentElement.style.setProperty("--bodySize", savedBody + "px");
 
@@ -937,7 +973,7 @@
         // Actions
         card.querySelector('[data-action="fav"]').addEventListener("click", ()=>{
           if (favs.has(d.id)) favs.delete(d.id); else favs.add(d.id);
-          localStorage.setItem(STORAGE.favs, JSON.stringify(Array.from(favs)));
+          safeSetStorage(STORAGE.favs, Array.from(favs));
           render();
           toast(favs.has(d.id) ? "Saved to Favourites ❤️" : "Removed");
         });
@@ -984,7 +1020,7 @@
       const cur = document.documentElement.dataset.theme;
       const next = cur === "light" ? "dark" : "light";
       document.documentElement.dataset.theme = next;
-      localStorage.setItem(STORAGE.theme, next);
+      safeSetStorageRaw(STORAGE.theme, next);
       el("themeToggle").textContent = next === "light" ? "Light" : "Dark";
       toast(next === "light" ? "Light mode" : "Dark mode");
     });
@@ -996,7 +1032,7 @@
     }
     function setPxVar(name, value, storageKey){
       document.documentElement.style.setProperty(name, value + "px");
-      localStorage.setItem(storageKey, String(value));
+      safeSetStorageRaw(storageKey, String(value));
       render();
     }
 
@@ -1029,14 +1065,14 @@
 
     el("showFavs").addEventListener("click", ()=>{
       viewMode = "favs";
-      localStorage.setItem(STORAGE.view, viewMode);
+      safeSetStorageRaw(STORAGE.view, viewMode);
       toast("Showing favourites");
       updateDockActive();
       render();
     });
     el("showAll").addEventListener("click", ()=>{
       viewMode = "all";
-      localStorage.setItem(STORAGE.view, viewMode);
+      safeSetStorageRaw(STORAGE.view, viewMode);
       toast("Showing all");
       updateDockActive();
       render();
